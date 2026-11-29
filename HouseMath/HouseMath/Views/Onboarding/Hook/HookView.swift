@@ -12,9 +12,9 @@ struct HookView: View {
 
     @State private var stage = 1
 
-    @State private var demoBalance: Double = 100
+    @State private var demoBalance: Double = Config.Hook.startBalance
 
-    @State private var balanceHistory: [Double] = []
+    @State private var balanceHistory = [Config.Hook.startBalance]
     @State private var spinHistoryAmounts: [Double?] = [nil, nil, nil]
 
     @State private var mainTransitionProgress = 0.0
@@ -49,6 +49,19 @@ struct HookView: View {
         spinHistoryAmounts[2] = amount
     }
     
+    private func handleSpinResult(win: Bool, balance: Double? = nil) {
+        var balanceChange: Double = (win ? Config.Hook.winAmount : Config.Hook.loseAmount)
+
+        if balance != nil {
+            demoBalance = balance!
+        } else {
+            demoBalance += balanceChange
+        }
+        
+        spinHistoryAppend(amount: balanceChange)
+        balanceHistory.append(demoBalance)
+    }
+    
     func spin(
         win: Bool,
         spinTime: Double,
@@ -61,8 +74,6 @@ struct HookView: View {
         spinning = true
         spinCount += 1
         
-        var balanceChange: Double = (win ? Config.Hook.winAmount : Config.Hook.loseAmount)
-        
         spinRequest = .init(
             spinNumber: spinCount,
             win: win,
@@ -74,10 +85,7 @@ struct HookView: View {
         Task {
             try? await Task.sleep(for: .seconds(spinTime))
             
-            spinHistoryAppend(amount: balanceChange)
-            balanceHistory.append(demoBalance)
-            demoBalance += balanceChange
-            
+            handleSpinResult(win: win)
             afterSpinAction()
         }
     }
@@ -108,6 +116,24 @@ struct HookView: View {
         }
     }
     
+    private func finishChart() async {
+        for i in 9...5000 { // 4,000 exhaust limit
+            if demoBalance < Config.Hook.betSize {
+                handleSpinResult(win: false, balance: 0)
+                return
+            } else if demoBalance > Config.Hook.takeProfit - Config.Hook.winAmount {
+                handleSpinResult(win: false)
+                return
+            }
+            
+            for _ in 0..<Int((Double(i) / 9.0).rounded()) {
+                handleSpinResult(win: 0 == Int.random(in: 0...2))
+            }
+            
+            try? await Task.sleep(for: .milliseconds(32))
+        }
+    }
+    
     func autoSpin() -> Void {
         if !autoSpinning {
             autoSpinning = true
@@ -118,6 +144,8 @@ struct HookView: View {
                 Config.Hook.autoSpinTimes[0] + Config.Hook.autoSpinWaitTime,
                 Config.Hook.autoSpinTimes[0] + Config.Hook.autoSpinTimes[1] + Config.Hook.autoSpinWaitTime * 2
             ]
+            
+            let autoSpinTotalTime = Config.Hook.autoSpinTimes[0] + Config.Hook.autoSpinTimes[1] + Config.Hook.autoSpinTimes[2] + Config.Hook.autoSpinWaitTime * 2
             
             for i in 0...2 {
                 Task {
@@ -139,6 +167,12 @@ struct HookView: View {
                 withAnimation(.easeInOut(duration: Config.Hook.machineFadeDur)) {
                     mainTransitionProgress = 1
                 }
+            }
+            
+            Task {
+                try? await Task.sleep(for: .seconds(autoSpinTotalTime))
+                
+                await finishChart()
             }
         }
     }
@@ -168,13 +202,13 @@ struct HookView: View {
                     Spacer()
 
                     VStack(spacing: 24) {
-                        BalanceDisplay(demoBalance: demoBalance, betSize: 5)
+                        BalanceDisplay(demoBalance: demoBalance, betSize: Config.Hook.betSize)
 
                         ZStack {
                             SlotMachine(spinRequest: $spinRequest)
                                 .opacity(1 - mainTransitionProgress)
 
-                            BalanceChart()
+                            BalanceChart(balanceHistory: balanceHistory)
                                 .frame(width: 344, height: 200)
                                 .opacity(mainTransitionProgress)
                         }

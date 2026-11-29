@@ -16,6 +16,11 @@ enum Config {
     }
     
     enum Hook {
+        static let startBalance: Double         = 500
+        static let betSize: Double              = 5.0
+        static let takeProfit: Double           = 1000
+        static let spinsDomain: Int             = 2000
+        
         static let winAmount: Double            = 9.0
         static let loseAmount: Double           = -5.0
         
