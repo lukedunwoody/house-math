@@ -13,7 +13,8 @@ struct HookView: View {
     @State private var stage = 1
 
     @State private var demoBalance: Double = Config.Hook.startBalance
-
+    @State private var bankrupt = false
+    
     @State private var balanceHistory = [Config.Hook.startBalance]
     @State private var spinHistoryAmounts: [Double?] = [nil, nil, nil]
 
@@ -118,6 +119,9 @@ struct HookView: View {
     
     private func finishChart() async {
         for i in 9...5000 { // 4,000 exhaust limit
+            let simSpinAmount = Int((Double(i) / 9.0).rounded())
+            spinCount += simSpinAmount
+            
             if demoBalance < Config.Hook.betSize {
                 handleSpinResult(win: false, balance: 0)
                 return
@@ -126,7 +130,7 @@ struct HookView: View {
                 return
             }
             
-            for _ in 0..<Int((Double(i) / 9.0).rounded()) {
+            for _ in 0..<simSpinAmount {
                 handleSpinResult(win: 0 == Int.random(in: 0...2))
             }
             
@@ -173,6 +177,8 @@ struct HookView: View {
                 try? await Task.sleep(for: .seconds(autoSpinTotalTime))
                 
                 await finishChart()
+                
+                bankrupt = true
             }
         }
     }
@@ -181,78 +187,71 @@ struct HookView: View {
         ZStack {
             Color.background
                 .ignoresSafeArea()
+            
+            VStack {
+                HeaderLogo()
 
-            if stage == 1 || stage == 2 {
+                Spacer()
+
                 VStack {
-                    HeaderLogo()
+                    Text("Welcome!")
+                        .font(.custom("Gelasio", size: 64))
+                        .foregroundStyle(.tint)
 
-                    Spacer()
-
-                    VStack {
-                        Text("Welcome!")
-                            .font(.custom("Gelasio", size: 64))
-                            .foregroundStyle(.tint)
-
-                        Text("Simulate a spin to see the\ncasino's math in action!")
-                            .font(.system(size: 20))
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.text)
-                    }
-
-                    Spacer()
-
-                    VStack(spacing: 24) {
-                        BalanceDisplay(demoBalance: demoBalance, betSize: Config.Hook.betSize)
-
-                        ZStack {
-                            SlotMachine(spinRequest: $spinRequest)
-                                .opacity(1 - mainTransitionProgress)
-
-                            BalanceChart(balanceHistory: balanceHistory)
-                                .frame(width: 344, height: 200)
-                                .opacity(mainTransitionProgress)
-                        }
-                    }
-
-                    Spacer()
-
-                    SpinHistory(amounts: spinHistoryAmounts)
-
-                    Spacer()
-
-                    Button {
-                        if stage == 1 {
-                            simulatedSpin()
-                        } else {
-                            autoSpin()
-                        }
-                    } label: {
-                        Text(stage == 1 ? "Simulate Spin" : "Auto Spin")
-                            .animation(.easeInOut(duration: 0.4))
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(Color(spinning || autoSpinning ? .text : .white))
-                            .animation(.easeInOut(duration: 0.4), value: spinning || autoSpinning)
-                            .frame(width: 340, height: 54)
-                            .glassEffect(
-                                .regular.tint(
-                                    spinning || autoSpinning ?
-                                    .glassPassive :
-                                    Color(hex: "11A711").opacity(0.6)).interactive(),
-                                in: Capsule()
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.vertical, 24)
-            }
-
-            if stage == 3 {
-                VStack {
-                    Text("Hook")
+                    Text("Simulate a spin to see the\ncasino's math in action!")
+                        .font(.system(size: 20))
+                        .multilineTextAlignment(.center)
                         .foregroundStyle(.text)
-
-                    ContinueButton(action: onContinue)
                 }
+
+                Spacer()
+
+                VStack(spacing: 24) {
+                    BalanceDisplay(demoBalance: demoBalance, betSize: Config.Hook.betSize)
+
+                    ZStack {
+                        SlotMachine(spinRequest: $spinRequest)
+                            .opacity(1 - mainTransitionProgress)
+
+                        BalanceChart(balanceHistory: balanceHistory)
+                            .frame(width: 344, height: 200)
+                            .opacity(mainTransitionProgress)
+                    }
+                }
+
+                Spacer()
+
+                SpinHistory(amounts: spinHistoryAmounts)
+
+                Spacer()
+
+                Button {
+                    if stage == 1 {
+                        simulatedSpin()
+                    } else {
+                        autoSpin()
+                    }
+                } label: {
+                    Text(stage == 1 ? "Simulate Spin" : "Auto Spin")
+                        .animation(.easeInOut(duration: 0.4))
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Color(spinning || autoSpinning ? .text : .white))
+                        .animation(.easeInOut(duration: 0.4), value: spinning || autoSpinning)
+                        .frame(width: 340, height: 54)
+                        .glassEffect(
+                            .regular.tint(
+                                spinning || autoSpinning ?
+                                .glassPassive :
+                                Color(hex: "11A711").opacity(0.6)).interactive(),
+                            in: Capsule()
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 24)
+            
+            if bankrupt {
+                BankruptOverlay(spinCount: spinCount, onContinue: onContinue)
             }
         }
     }
