@@ -11,6 +11,9 @@ struct BankruptOverlay: View {
     let spinCount: Int
     let onContinue: () -> Void
     
+    @State private var blackOpacity = 0.0
+    @State private var showContent = false
+    
     var overlayCotent: some View {
         VStack(spacing: 24) {
             VStack(spacing: 11) {
@@ -51,11 +54,29 @@ struct BankruptOverlay: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black
-                .opacity(0.75)
+                .opacity(blackOpacity)
                 .ignoresSafeArea()
+                .onAppear {
+                    withAnimation(.easeIn(duration: 0.7)) {
+                        blackOpacity = 0.5
+                    } completion: {
+                        withAnimation(.easeOut(duration: 0.4)) {
+                            blackOpacity = 0.75
+                        }
+                        
+                        withAnimation(.spring(duration: 0.55)) {
+                            showContent = true
+                        }
+                    }
+                }
             
-            overlayCotent
-                .ignoresSafeArea(edges: .bottom)
+            ZStack {
+                if showContent {
+                    overlayCotent
+                        .ignoresSafeArea(edges: .bottom)
+                        .transition(.move(edge: .bottom))
+                }
+            }
         }
     }
 }
