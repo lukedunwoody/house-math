@@ -28,21 +28,20 @@ struct OnboardingView: View {
                 .ignoresSafeArea()
             
             if step > 0 {
-                VStack {
-                    Text("HOUSE MATH")
-                        .foregroundStyle(.accent)
+                VStack(spacing: 24) {
+                    HeaderLogo()
 
                     ZStack {
-                        if step == 1 {
-                            ExpectedValueView()
+                        if (1...2).contains(step) {
+                            ExpectedValueOnboarding(step: step - 1)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .transition(demoTransition)
-                        } else if step == 2 {
-                            GamblersRuinView()
+                        } else if (3...5).contains(step) {
+                            GamblersRuinOnboarding()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .transition(demoTransition)
-                        } else if (3...4).contains(step) {
-                            MartingaleView()
+                        } else if (6...7).contains(step) {
+                            MartingaleOnboarding()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .transition(demoTransition)
                         }
@@ -57,6 +56,7 @@ struct OnboardingView: View {
                 }
                 .ignoresSafeArea(.container, edges: .horizontal)
                 .padding(.horizontal, 16)
+                .padding(.vertical, 24)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.background)
                 .shadow(color: showHook ? .black.opacity(0.18) : .clear, radius: 18, x: -8, y: 0)
@@ -71,8 +71,8 @@ struct OnboardingView: View {
                     .zIndex(1)
             }
 
-            if step == 4 {
-                ThankYouView(onContinue: onFinish)
+            if step == 8 {
+                ThankYouOnboarding(onContinue: onFinish)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.move(edge: .trailing))
                     .shadow(color: .black.opacity(0.18), radius: 18, x: -8, y: 0)
