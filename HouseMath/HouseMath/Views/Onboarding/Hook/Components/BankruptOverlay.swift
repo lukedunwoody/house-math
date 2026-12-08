@@ -40,7 +40,7 @@ struct BankruptOverlay: View {
         .padding(.top, 24)
         .padding(.bottom, 24+34)
         .glassEffect(
-            .clear.tint(.glassPassive),
+            .clear.tint(.glassPassive.opacity(0.8)),
             in: UnevenRoundedRectangle(
                 topLeadingRadius: 48,
                 bottomLeadingRadius: 64,
@@ -58,10 +58,10 @@ struct BankruptOverlay: View {
                 .ignoresSafeArea()
                 .onAppear {
                     withAnimation(.easeIn(duration: 0.7)) {
-                        blackOpacity = 0.5
+                        blackOpacity = 0.4
                     } completion: {
                         withAnimation(.easeOut(duration: 0.4)) {
-                            blackOpacity = 0.75
+                            blackOpacity = 0.6
                         }
                         
                         withAnimation(.spring(duration: 0.55)) {
