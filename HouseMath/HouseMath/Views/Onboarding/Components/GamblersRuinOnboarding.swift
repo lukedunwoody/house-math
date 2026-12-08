@@ -1,5 +1,5 @@
 //
-//  GamblersRuinView.swift
+//  GamblersRuinOnboarding.swift
 //  HouseMath
 //
 //  Created by Luke Dunwoody on 2026-11-12.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GamblersRuinView: View {
+struct GamblersRuinOnboarding: View {
     var body: some View {
         VStack {
             Text("Gambler's Ruin Demo")
@@ -21,6 +21,6 @@ struct GamblersRuinView: View {
         Color.background
             .ignoresSafeArea()
         
-        GamblersRuinView()
+        GamblersRuinOnboarding()
     }
 }

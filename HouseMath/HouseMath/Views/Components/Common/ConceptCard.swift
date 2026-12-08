@@ -21,14 +21,15 @@ struct ConceptCard: View {
             Text(content)
                 .font(.system(size: 16))
                 .foregroundStyle(.text)
+                .lineSpacing(1)
                 .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity)
         .padding(16)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .glassEffect(.clear.tint(.glassPassive), in: RoundedRectangle(cornerRadius: 12))
-        .animation(.easeInOut(duration: 0.7), value: title)
-        .animation(.easeInOut(duration: 0.7), value: content)
+        .animation(.easeInOut(duration: 0.4), value: title)
+        .animation(.easeInOut(duration: 0.4), value: content)
     }
 }
 

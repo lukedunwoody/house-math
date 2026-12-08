@@ -1,5 +1,5 @@
 //
-//  ThankYouView.swift
+//  ThankYouOnboarding.swift
 //  HouseMath
 //
 //  Created by Luke Dunwoody on 2026-11-12.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ThankYouView: View {
+struct ThankYouOnboarding: View {
     let onContinue: () -> Void
     
     var body: some View {
@@ -29,5 +29,5 @@ struct ThankYouView: View {
 }
 
 #Preview {
-    ThankYouView {}
+    ThankYouOnboarding {}
 }

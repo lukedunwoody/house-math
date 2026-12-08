@@ -1,5 +1,5 @@
 //
-//  MartingaleView.swift
+//  MartingaleOnboarding.swift
 //  HouseMath
 //
 //  Created by Luke Dunwoody on 2026-11-12.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct MartingaleView: View {
+struct MartingaleOnboarding: View {
     var body: some View {
         VStack {
             Text("Martingale Sytem Demo")
@@ -21,6 +21,6 @@ struct MartingaleView: View {
         Color.background
             .ignoresSafeArea()
         
-        MartingaleView()
+        MartingaleOnboarding()
     }
 }
