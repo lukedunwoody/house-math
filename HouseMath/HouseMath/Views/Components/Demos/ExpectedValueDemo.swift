@@ -76,6 +76,57 @@ private func amountsFromExpectedValue(
     )
 }
 
+private struct OutcomeRectangle: View {
+    let win: Bool
+    let amount: Int
+    let probability: Int
+    let width: CGFloat
+    let height: CGFloat
+
+    @State private var labelSize: CGSize = .zero
+    
+    var rectColor: Color { win ? .green.opacity(0.5) : .red.opacity(0.5) }
+    
+    var rectangle: some View {
+        Rectangle()
+            .fill(rectColor)
+            .strokeBorder(rectColor, style: StrokeStyle(lineWidth: 6))
+            .glassEffect(.clear.tint(.glassPassive), in: Rectangle())
+            .frame(width: width, height: height)
+    }
+    
+    var scaled: Int { Int((Double(amount) * (Double(probability) / 100)).rounded()) }
+    
+    var label: some View {
+        Text("\(amount < 0 ? "-$" : "$")\(abs(amount)) x \(probability)% = \(scaled < 0 ? "-$" : "$")\(abs(scaled))")
+            .font(.system(size: 14))
+            .onGeometryChange(for: CGSize.self) { proxy in
+                proxy.size
+            } action: { size in
+                labelSize = size
+            }
+    }
+    
+    var body: some View {
+        if (labelSize.height + 8) > height {
+            VStack {
+                if win { label } else { rectangle }
+                if win { rectangle } else { label }
+            }
+        } else if (labelSize.width + 8) > width {
+            HStack {
+                if win { rectangle } else { label }
+                if win { label } else { rectangle }
+            }
+        } else {
+            ZStack {
+                rectangle
+                label
+            }
+        }
+    }
+}
+
 private struct ExpectedValueChart: View {
     enum Mode {
         case changeExpectedValue(totalBet: Int = 100, expectedValue: Int = -5)
@@ -119,24 +170,26 @@ private struct ExpectedValueChart: View {
                         .strokeBorder(.chart, lineWidth: 1)
                     
                     VStack(spacing: 0) {
-                        ZStack(alignment: .bottomLeading) {
-                            Rectangle()
-                                .fill(.green)
-                                .frame(width: max(0, winDecimal * containerWidth))
-                                .frame(height: max(0, CGFloat(amounts.wAmount) / CGFloat(totalBet) * containerHeight))
-                        }
+                        OutcomeRectangle(
+                            win: true,
+                            amount: amounts.wAmount,
+                            probability: winProbability,
+                            width: max(0, winDecimal * containerWidth),
+                            height: max(0, CGFloat(amounts.wAmount) / CGFloat(totalBet) * containerHeight)
+                        )
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         
                         Rectangle()
                             .fill(.chart)
                             .frame(height: 1)
                         
-                        ZStack(alignment: .topTrailing) {
-                            Rectangle()
-                                .fill(.red)
-                                .frame(width: max(0, (1 - winDecimal) * containerWidth))
-                                .frame(height: max(0, CGFloat(-amounts.lAmount) * containerHeight / CGFloat(totalBet)))
-                        }
+                        OutcomeRectangle(
+                            win: false,
+                            amount: amounts.lAmount,
+                            probability: 100 - winProbability,
+                            width: max(0, (1 - winDecimal) * containerWidth),
+                            height: max(0, CGFloat(-amounts.lAmount) * containerHeight / CGFloat(totalBet))
+                        )
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     }
                     .padding(1)
