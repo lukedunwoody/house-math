@@ -4,13 +4,13 @@ This document outlines the onboarding flow, which should take comfortably less t
 
 > This represents text shown to users.
 
-v0.2.0
+v0.2.1
 
 Last change:
-Add new demos
+Add demo text
 
 Notes:
-New demos that are now much shorter, clearer, and need less context.
+Add the box text for each demo and fix formatting.
 
 ## Screen 1 - Hook
 
@@ -32,20 +32,24 @@ Then fade in a chart showing the user's bankroll on the y-axis ($0–$200) and t
 
 > You lost all your money in **XXX spins.**
 >
-> This was a random simulation with odds similar to real slot machines.
-> 
-> The slot machine didn't take your money with luck, it used math.
+> This random simulation used odds similar to real slot machines.
+>
+> The slot machine didn't take your money with luck alone, it had an edge: a mathematical advantage built into its payouts and probabilities.
+>
+> Over time, that edge works against you.
 
 Button:
-> See how the math works ->
+> See how the edge works ->
 
 ## Screen 2 - Expected Value
 
 Idea: "I win most of the time, why do I still lose money?"
 
-> Expected value is the average amount you will win or lose per bet over time, calculated by multiplying each result by its probability and adding them together. This means a result with a low probability can outweigh a more likely one if the result is extreme enough.
+> Ever wondered why you can win most the time and still lose money?
 >
-> Picture this as two rectangles: the width (x-axis) represents probability, the height (y-axis) represents the money won or lost, and the area shows how much that outcome changes the average.
+> The house edge still exists no matter how often you win. Big, rare loses can outweigh small, frequent wins.
+>
+> Green dominates the orbs below. Merge them to reveal that the red orbs total more.
 
 **On Screen:**
 
@@ -55,13 +59,25 @@ Start with a bunch of floating orbs. Many small green orbs roaming a few big red
 
 Idea: "The house edge has a bigger impact the more you play."
 
+> The house edge has a bigger impact the more you play.
+>
+> Test it with the scale: each press adds a $10 red ball and a $9 green ball.
+>
+> At first, the scale is nearly balanced. Add more balls, and it tilts further toward red.
+
 **On Screen:**
 
 Start with a scale with a $9 green ball and $10 red ball. The scale only tilts slightly towards red. Let the user add more balls equally to both sides. As more balls are added, the skew towards red gets bigger.
 
 ## Screen 4 - How Rare is Rare
 
-Idea: Rare events are much rarer than we can percieve.
+Idea: Rare events are much rarer than we can perceive.
+
+> Our brains struggle to understand extremely rare events.
+>
+> A one-in-a-million chance is hard to picture, even when the number sounds small.
+>
+> Use the slider to zoom out and see just how small that chance really is.
 
 **On Screen:**
 
